@@ -141,6 +141,16 @@ class ComicCrawler:
         co.set_argument("--no-first-run")
         co.set_argument("--no-default-browser-check")
         co.set_argument("--disable-features=SmartScreen")
+        # 纯 HTTP 站点：Chromium 会弹「此网站不支持安全连接」拦截页，爬虫不点击该拦截页，
+        # 就会停在 chrome-error 上下文，站内 fetch 全部报 Failed to fetch（漫画客实测）。
+        # 把站点 CONFIG 声明的 HTTP 源标记为安全上下文，跳过该拦截页。
+        insecure_origins = self.site_config.get('insecure_origin')
+        if insecure_origins:
+            if isinstance(insecure_origins, str):
+                insecure_origins = [insecure_origins]
+            co.set_argument(
+                "--unsafely-treat-insecure-origin-as-secure=" + ",".join(insecure_origins)
+            )
         try:
             co.set_user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                               "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0")

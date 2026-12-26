@@ -56,6 +56,8 @@ class YumanhuaCrawler:
     # 站点配置
     CONFIG = {
         'site_url': 'http://yumanhua.com/',
+        # 本站是纯 HTTP：浏览器会弹安全连接拦截页，需在启动参数里把该源标记为安全上下文
+        'insecure_origin': 'http://yumanhua.com',
         'locators': {
             # 详情页封面：位于 div.book-cover > div.thumbnail > img（已实测）
             'cover_image': 'xpath://div[contains(@class,"book-cover")]//img',

@@ -71,6 +71,7 @@ Class-level variables (metadata the program reads):
 | `CONFIG.locators` | Locators: `search_result` (first search result) / `cover_image` (cover) / `chapter_item` (chapter list items) |
 | `CONFIG.image_attr` | Which attribute holds image URLs: `src` / `data-src` / `data-original` |
 | `CONFIG.image_referer` | Anti-hotlink Referer for images; fill the site URL |
+| `CONFIG.insecure_origin` | Only for plain-`http://` sites (string or list, e.g. `'http://xxx.com'`). Turns into `--unsafely-treat-insecure-origin-as-secure`, so Chromium skips the “此网站不支持安全连接 / Your connection to this site is not secure” interstitial. Without it the tab stays on `chrome-error` and every in-page `fetch` fails with `Failed to fetch`, so search/chapter APIs cannot be read. |
 
 ---
 
@@ -91,6 +92,7 @@ Open the site → F12 → click the arrow icon → click the element → copy th
 ```python
 CONFIG = {
     'site_url': 'https://xxx.com/',
+    # plain-http sites only: 'insecure_origin': 'http://xxx.com',
     'locators': {
         'search_result': 'xpath:/html/body/div[1]/div[3]/a',   # first search result
         'cover_image': 'xpath://div[contains(@class,"cover")]//img',  # cover
@@ -192,6 +194,7 @@ To fix something later: **Crawler Source Manager** → pick the file on the left
 | Only 1 image | The chapter needs login/payment → check **Need login** in the main UI → **Open Login** → scan QR |
 | Images return 403 | Set `CONFIG.image_referer` to the site URL; or add a custom User-Agent in the main UI |
 | Site fails to load | Open `sites_data/`, double-click your `.py` to see any red error (syntax/indentation) |
+| `http://` site: search/chapters fail with `Failed to fetch` while the API works in a normal browser | The browser is stuck on the “此网站不支持安全连接” interstitial. Add `'insecure_origin': 'http://xxx.com'` to `CONFIG` |
 
 ---
 

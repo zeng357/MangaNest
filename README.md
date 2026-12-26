@@ -4,6 +4,14 @@
 
 A manga downloader that runs on Windows and supports multiple manga websites: built-in crawlers + custom site adapters (JSON rules) + an Auto Site Analyzer wizard — paste any new website, the program automatically analyzes its search/chapter/image structure and generates a reusable adapter.
 
+**v1.7.7 — fix 漫画客 (yumanhua.com) search failing on the HTTP security interstitial**
+- **Symptom**: site 漫画客 + any title → «加载章节表失败: 搜索'xxx'失败，未取到漫画 id», while the site's own search API answered `200 {"code":"200","data":[{"id":"OMsGxJq",...}]}`.
+- **Root cause**: 漫画客 is the only plain-`http://` site in the built-in list. Chromium raises the «此网站不支持安全连接» interstitial before the page loads; the crawler never clicks «继续连接网站», so the tab stays on `chrome-error://chromewebdata/` with `location.origin === null`, and every in-page `fetch` rejects with `TypeError: Failed to fetch`, so no manga id is ever parsed.
+- **Fix**: new per-site CONFIG key `insecure_origin` (string or list). `crawler.py` turns it into the Chromium flag `--unsafely-treat-insecure-origin-as-secure=<origin>`, so the HTTP origin is a secure context and the interstitial is skipped. `sites_data/yumanhua_crawler.py` declares `'insecure_origin': 'http://yumanhua.com'`.
+- **Scope**: only sites that declare the key are affected; the other 15 built-in crawlers are all HTTPS and unchanged.
+- **Verified**: 漫画客 → 狐妖小红娘 resolves to id `OMsGxJq`, detail page `http://yumanhua.com/OMsGxJq/`, **819 chapters** collected (detail page + `/morechapter`, notice rows filtered). Re-verified the same on the Lightpanda test build.
+- Tests: `YUMANHUA_SEARCH_ID_OK`, `YUMANHUA_CHAPTERS_819`, `PY_COMPILE_ALL_PASS`.
+
 **v1.7.6 — no console window, GUI-owned process**
 - **The black console is gone**: `start.bat` and `一键启动.bat` now launch `pythonw.exe` and return immediately, so the GUI owns the process; closing the main window exits `pythonw` and no cmd window stays behind.
 - **Silent launcher**: `start.vbs` starts the same GUI with no console; `start.vbs` can be used as the default desktop shortcut.
